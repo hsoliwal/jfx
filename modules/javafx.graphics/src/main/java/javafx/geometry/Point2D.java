@@ -102,7 +102,7 @@ public class Point2D implements Interpolatable<Point2D> {
     public double distance(double x1, double y1) {
         double a = getX() - x1;
         double b = getY() - y1;
-        return Math.sqrt(a * a + b * b);
+        return length(a, b);
     }
 
     /**
@@ -302,10 +302,16 @@ public class Point2D implements Interpolatable<Point2D> {
      * @since JavaFX 8.0
      */
     public double magnitude() {
-        final double x = getX();
-        final double y = getY();
+        return length(getX(), getY());
+    }
 
-        return Math.sqrt(x * x + y * y);
+    private static double length(double x, double y) {
+        double sum = x * x + y * y;
+        // A representable length can have an overflowing or subnormal square.
+        if (sum == Double.POSITIVE_INFINITY || sum < Double.MIN_NORMAL) {
+            return Math.hypot(x, y);
+        }
+        return Math.sqrt(sum);
     }
 
     /**

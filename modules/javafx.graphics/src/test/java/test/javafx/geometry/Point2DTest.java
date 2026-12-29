@@ -57,6 +57,26 @@ public class Point2DTest {
     }
 
     @Test
+    public void testDistanceAndMagnitudeAtExtremeScales() {
+        for (int exponent : new int[] {600, -600, -538}) {
+            double scale = Math.scalb(1.0, exponent);
+            Point2D p = new Point2D(3 * scale, -4 * scale);
+            assertEquals(5 * scale, p.distance(0, 0));
+            assertEquals(5 * scale, Point2D.ZERO.distance(p));
+            assertEquals(5 * scale, p.magnitude());
+            assertEquals(new Point2D(0.6, -0.8), p.normalize());
+        }
+    }
+
+    @Test
+    public void testNonFiniteDistanceAndMagnitude() {
+        Point2D p = new Point2D(Double.NaN, Double.POSITIVE_INFINITY);
+        assertTrue(Double.isNaN(p.magnitude()));
+        assertTrue(Double.isNaN(p.distance(Point2D.ZERO)));
+        assertEquals(Double.POSITIVE_INFINITY, Point2D.ZERO.distance(Double.POSITIVE_INFINITY, 1));
+    }
+
+    @Test
     public void testEquals() {
         Point2D p1 = new Point2D(0, 0);
         Point2D p2 = new Point2D(0, 1);
